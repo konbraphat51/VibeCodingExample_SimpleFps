@@ -5,6 +5,23 @@ Unity CLI経由ですべてのセットアップ・シーン生成・WebGLビル
 
 ---
 
+## 🌐 公開URL（エンドポイント切り替え）
+
+GitHub Pagesにて、**完成版** と **バグ再現版** の2つのエンドポイントを公開しています。ページ上部のナビゲーションボタンからもワンクリックで切り替え可能です。
+
+- ✨ **完成版 (Fixed Version)**:  
+  👉 **https://konbraphat51.github.io/VibeCodingExample_SimpleFps/**  
+  白色の床・壁・障害物、正常な当たり判定、赤い敵の3点バースト射撃とHP/難易度システムが完全動作するバージョンです。
+
+- ⚠️ **バグ再現版 (Buggy Reproduction Demo)**:  
+  👉 **https://konbraphat51.github.io/VibeCodingExample_SimpleFps/bug/**  
+  WebGLビルド時のManaged Code Strippingによってコライダー（物理衝突）とシェーダーが欠落し、**「全オブジェクトがショッキングピンクになり、プレイヤーが自由落下を始める」初期バグ状態を忠実に再現**したデモです。
+
+- 📝 **デバッグ詳細レポート**:  
+  [DEBUG_REPORT.md](DEBUG_REPORT.md) にて原因（Code Stripping / Shader Missing）と解決策を詳細解説しています。
+
+---
+
 ## 🎮 ゲーム仕様
 - **ステージ**: 40m四方の白色アリーナ。ランダムに配置された白色Cubeの障害物が遮蔽物として機能します。
 - **敵**: 赤いCapsule。プレイヤーを常に捕捉・旋回し、3点バースト射撃を撃ち続けます。プレイヤーの弾丸1発で撃破。

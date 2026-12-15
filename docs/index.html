@@ -3,11 +3,22 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | SampleFpsGame</title>
+    <title>Sample FPS Game (Fixed Version) | Vibe Coding Demo</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
   </head>
-  <body>
+  <body style="margin: 0; background: #0f172a;">
+    <div style="background: #1e293b; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; border-bottom: 1px solid #334155;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="background: #10b981; color: white; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 12px; letter-spacing: 0.5px;">✅ 完成版 (FIXED)</span>
+        <span style="color: #cbd5e1;">正常に白色ステージ・物理当たり判定・敵AIが動作するバージョン</span>
+      </div>
+      <div>
+        <a href="./bug/" style="background: #e11d48; color: white; text-decoration: none; padding: 6px 14px; border-radius: 4px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(225,29,72,0.3);">
+          ⚠️ バグ再現版（ショッキングピンク＆落下）を試す &rarr;
+        </a>
+      </div>
+    </div>
     <div id="unity-container" class="unity-desktop">
       <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
       <div id="unity-loading-bar">
