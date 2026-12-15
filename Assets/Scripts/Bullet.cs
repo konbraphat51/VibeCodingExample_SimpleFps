@@ -8,6 +8,8 @@ public class Bullet : MonoBehaviour
 
     private float timer = 0f;
     private Rigidbody rb;
+    private static Material yellowMat;
+    private static Material redMat;
 
     void Awake()
     {
@@ -16,23 +18,38 @@ public class Bullet : MonoBehaviour
         {
             rb = gameObject.AddComponent<Rigidbody>();
         }
-        rb.useGravity = false;
-        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        if (rb != null)
+        {
+            rb.useGravity = false;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        }
 
         Collider col = GetComponent<Collider>();
         if (col != null)
         {
             col.isTrigger = true;
         }
+
+        if (yellowMat == null) yellowMat = Resources.Load<Material>("Materials/Mat_PlayerBullet");
+        if (redMat == null) redMat = Resources.Load<Material>("Materials/Mat_EnemyBullet");
     }
 
     void Start()
     {
-        rb.linearVelocity = transform.forward * speed;
+        if (rb != null)
+        {
+            rb.linearVelocity = transform.forward * speed;
+        }
     }
 
     void Update()
     {
+        // Rigidbodyが無い場合のフォールバック移動
+        if (rb == null)
+        {
+            transform.position += transform.forward * speed * Time.deltaTime;
+        }
+
         timer += Time.deltaTime;
         if (timer >= lifeTime)
         {
@@ -42,68 +59,66 @@ public class Bullet : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        // プレイヤーの弾
         if (isPlayerBullet)
         {
-            if (other.CompareTag("Player") || other.GetComponent<PlayerController>() != null)
+            if (other.GetComponent<PlayerController>() != null || other.CompareTag("Player"))
             {
-                return; // 自機には当たらない
+                return;
             }
 
             EnemyController enemy = other.GetComponentInParent<EnemyController>();
             if (enemy != null)
             {
                 enemy.TakeHit();
-                SpawnHitSpark(transform.position, Color.yellow);
+                SpawnHitSpark(transform.position, yellowMat);
                 Destroy(gameObject);
                 return;
             }
         }
-        // 敵の弾
         else
         {
-            if (other.CompareTag("Enemy") || other.GetComponentInParent<EnemyController>() != null)
+            if (other.GetComponentInParent<EnemyController>() != null || other.CompareTag("Enemy"))
             {
-                return; // 敵同士には当たらない
+                return;
             }
 
             PlayerController player = other.GetComponent<PlayerController>() ?? other.GetComponentInParent<PlayerController>();
             if (player != null)
             {
                 player.TakeDamage(1);
-                SpawnHitSpark(transform.position, Color.red);
+                SpawnHitSpark(transform.position, redMat);
                 Destroy(gameObject);
                 return;
             }
         }
 
-        // 壁・床・障害物への着弾
         if (!other.isTrigger)
         {
-            SpawnHitSpark(transform.position, isPlayerBullet ? Color.cyan : Color.red);
+            SpawnHitSpark(transform.position, isPlayerBullet ? yellowMat : redMat);
             Destroy(gameObject);
         }
     }
 
-    void SpawnHitSpark(Vector3 pos, Color color)
+    void SpawnHitSpark(Vector3 pos, Material mat)
     {
-        // 外部アセットを使わないプリミティブな火花・破片エフェクト
         for (int i = 0; i < 3; i++)
         {
             GameObject spark = GameObject.CreatePrimitive(PrimitiveType.Cube);
             spark.transform.position = pos;
             spark.transform.localScale = Vector3.one * 0.1f;
             
-            Renderer rend = spark.GetComponent<Renderer>();
-            Material mat = new Material(Shader.Find("Standard"));
-            mat.color = color;
-            mat.EnableKeyword("_EMISSION");
-            mat.SetColor("_EmissionColor", color * 1.5f);
-            rend.material = mat;
+            if (mat != null)
+            {
+                Renderer rend = spark.GetComponent<Renderer>();
+                if (rend != null) rend.sharedMaterial = mat;
+            }
 
             Rigidbody srb = spark.AddComponent<Rigidbody>();
-            srb.linearVelocity = (Random.insideUnitSphere + Vector3.up * 0.5f) * 4f;
-            Destroy(spark, 0.4f);
+            if (srb != null)
+            {
+                srb.linearVelocity = (Random.insideUnitSphere + Vector3.up * 0.5f) * 4f;
+            }
+            Destroy(spark, 0.35f);
         }
     }
 }

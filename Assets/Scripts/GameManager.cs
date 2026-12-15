@@ -53,7 +53,8 @@ public class GameManager : MonoBehaviour
     private GUIStyle subHeaderStyle;
     private GUIStyle hudStyle;
     private GUIStyle buttonStyle;
-    private Vector3 initialPlayerPosition = new Vector3(0, 1f, -14f);
+    private GUIStyle counterStyle;
+    private Vector3 initialPlayerPosition = new Vector3(0, 1.2f, -14f);
 
     void Awake()
     {
@@ -67,7 +68,6 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // GUI用の単色テクスチャを作成
         whiteTexture = new Texture2D(1, 1);
         whiteTexture.SetPixel(0, 0, Color.white);
         whiteTexture.Apply();
@@ -80,20 +80,17 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        // 被弾フラッシュの減衰
         if (damageFlashAlpha > 0f)
         {
             damageFlashAlpha -= Time.deltaTime * 2.5f;
             if (damageFlashAlpha < 0f) damageFlashAlpha = 0f;
         }
 
-        // リスタート [R] キー
         if (Input.GetKeyDown(KeyCode.R))
         {
             RestartGame();
         }
 
-        // 難易度クイック変更 [1] Easy, [2] Normal, [3] Hard
         if (Input.GetKeyDown(KeyCode.Alpha1))
         {
             SetDifficulty(Difficulty.Easy);
@@ -143,19 +140,16 @@ public class GameManager : MonoBehaviour
         totalEnemies = settings.enemyCount;
         remainingEnemies = totalEnemies;
 
-        // プレイヤー初期化
         if (player != null)
         {
             player.ResetPlayer(initialPlayerPosition);
         }
 
-        // ステージと敵の生成
         if (stageGenerator != null)
         {
             stageGenerator.BuildStage(settings, initialPlayerPosition);
         }
 
-        // カーソルロック
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -214,10 +208,18 @@ public class GameManager : MonoBehaviour
 
             hudStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 18,
+                fontSize = 17,
                 fontStyle = FontStyle.Bold
             };
             hudStyle.normal.textColor = Color.white;
+
+            counterStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 22,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft
+            };
+            counterStyle.normal.textColor = new Color(1f, 0.3f, 0.3f);
 
             buttonStyle = new GUIStyle(GUI.skin.button)
             {
@@ -273,48 +275,42 @@ public class GameManager : MonoBehaviour
         float thick = 2f;
 
         GUI.color = new Color(1f, 1f, 1f, 0.85f);
-        // 水平線
         GUI.DrawTexture(new Rect(cx - size - 2, cy - thick / 2, size, thick), whiteTexture);
         GUI.DrawTexture(new Rect(cx + 2, cy - thick / 2, size, thick), whiteTexture);
-        // 垂直線
         GUI.DrawTexture(new Rect(cx - thick / 2, cy - size - 2, thick, size), whiteTexture);
         GUI.DrawTexture(new Rect(cx - thick / 2, cy + 2, thick, size), whiteTexture);
-        // 中心ドット
         GUI.DrawTexture(new Rect(cx - 1, cy - 1, 2, 2), whiteTexture);
         GUI.color = Color.white;
     }
 
     void DrawPlayerHUD()
     {
-        // 背景パネル
-        GUI.color = new Color(0, 0, 0, 0.6f);
-        GUI.DrawTexture(new Rect(15, 15, 230, 80), whiteTexture);
+        GUI.color = new Color(0, 0, 0, 0.65f);
+        GUI.DrawTexture(new Rect(15, 15, 230, 85), whiteTexture);
         GUI.color = Color.white;
 
         int hp = player != null ? player.CurrentHealth : 0;
         int maxHp = player != null ? player.MaxHealth : 3;
 
-        GUI.Label(new Rect(25, 20, 200, 25), "PLAYER HEALTH", hudStyle);
+        GUI.Label(new Rect(25, 18, 200, 22), "PLAYER HEALTH", hudStyle);
 
-        // HPブロック描画（最大3機）
         for (int i = 0; i < maxHp; i++)
         {
-            Rect blockRect = new Rect(25 + i * 65, 48, 55, 20);
+            Rect blockRect = new Rect(25 + i * 65, 45, 55, 20);
             if (i < hp)
             {
-                // 点滅（無敵時間中）
                 if (player != null && player.IsInvincible && Mathf.Sin(Time.time * 25f) > 0)
                 {
                     GUI.color = Color.yellow;
                 }
                 else
                 {
-                    GUI.color = new Color(0.1f, 0.9f, 0.3f); // 緑
+                    GUI.color = new Color(0.1f, 0.9f, 0.3f);
                 }
             }
             else
             {
-                GUI.color = new Color(0.3f, 0.3f, 0.3f, 0.7f); // 暗いグレー
+                GUI.color = new Color(0.3f, 0.3f, 0.3f, 0.7f);
             }
 
             GUI.DrawTexture(blockRect, whiteTexture);
@@ -331,22 +327,20 @@ public class GameManager : MonoBehaviour
 
     void DrawEnemyHUD()
     {
-        float panelW = 240f;
+        float panelW = 250f;
+        float panelH = 90f;
         float panelX = Screen.width - panelW - 15;
 
-        GUI.color = new Color(0, 0, 0, 0.6f);
-        GUI.DrawTexture(new Rect(panelX, 15, panelW, 80), whiteTexture);
+        GUI.color = new Color(0, 0, 0, 0.65f);
+        GUI.DrawTexture(new Rect(panelX, 15, panelW, panelH), whiteTexture);
         GUI.color = Color.white;
 
-        GUI.Label(new Rect(panelX + 15, 20, panelW - 30, 25), "TARGETS (ENEMIES)", hudStyle);
+        GUI.Label(new Rect(panelX + 15, 18, panelW - 30, 22), "TARGETS (ENEMIES)", hudStyle);
 
-        GUI.color = Color.red;
-        GUI.Label(new Rect(panelX + 15, 45, panelW - 30, 30), $"REMAINING: {remainingEnemies} / {totalEnemies}", headerStyle);
-        GUI.color = Color.white;
+        GUI.Label(new Rect(panelX + 15, 42, panelW - 30, 26), $"REMAINING: {remainingEnemies} / {totalEnemies}", counterStyle);
 
-        // 難易度バッジ
         string diffStr = $"DIFFICULTY: {currentDifficulty.ToString().ToUpper()}";
-        GUI.Label(new Rect(panelX + 15, 70, panelW - 30, 20), diffStr);
+        GUI.Label(new Rect(panelX + 15, 68, panelW - 30, 20), diffStr);
     }
 
     void DrawControlGuide()
@@ -356,7 +350,7 @@ public class GameManager : MonoBehaviour
         float barX = (Screen.width - barW) / 2f;
         float barY = Screen.height - barH - 8f;
 
-        GUI.color = new Color(0, 0, 0, 0.5f);
+        GUI.color = new Color(0, 0, 0, 0.55f);
         GUI.DrawTexture(new Rect(barX, barY, barW, barH), whiteTexture);
         GUI.color = Color.white;
 
@@ -373,8 +367,7 @@ public class GameManager : MonoBehaviour
 
     void DrawGameOverScreen()
     {
-        // 全面暗転
-        GUI.color = new Color(0f, 0f, 0f, 0.75f);
+        GUI.color = new Color(0f, 0f, 0f, 0.8f);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), whiteTexture);
         GUI.color = Color.white;
 
@@ -392,8 +385,7 @@ public class GameManager : MonoBehaviour
 
     void DrawVictoryScreen()
     {
-        // 全面オーバーレイ
-        GUI.color = new Color(0.05f, 0.15f, 0.05f, 0.8f);
+        GUI.color = new Color(0.05f, 0.15f, 0.05f, 0.85f);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), whiteTexture);
         GUI.color = Color.white;
 
